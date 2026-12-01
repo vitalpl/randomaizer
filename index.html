@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рандомайзер коментарів Instagram</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e2dc;--acc:#d6336c;--acc2:#f08c00;--ok:#2b8a3e}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e21;--ink:#f1f1f3;--mute:#9a9aa2;--line:#33333a;--acc:#f06595;--acc2:#ffa94d;--ok:#69db7c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin-bottom:6px}
+textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 0}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.hint{color:var(--mute);font-size:13px;margin-top:6px}
+.stats{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+.stats b{color:var(--acc)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:600}
+.go{width:100%;font-size:18px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));padding:15px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:9px 12px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details summary{cursor:pointer;font-weight:600}
+details ol{margin:10px 0 0;padding-left:20px;color:var(--mute);font-size:14px}
+.spin{font-size:26px;font-weight:700;text-align:center;padding:26px 8px;word-break:break-all;color:var(--acc)}
+.w{border:2px solid var(--acc);border-radius:14px;padding:14px;margin-top:10px;background:var(--card)}
+.w.res{border:1px solid var(--line)}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--acc);color:#fff;margin-bottom:6px}
+.res .badge{background:var(--mute)}
+.nick{font-size:20px;font-weight:700;word-break:break-all}
+.nick a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mute)}
+.cm{color:var(--mute);margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.err{color:#e03131;font-size:14px;margin-top:8px}
+.steps{margin:6px 0 4px;padding-left:20px;font-size:14px;color:var(--mute)}
+.steps li{margin-bottom:4px}
+.lnkbtn{text-decoration:none;border-radius:12px;font-weight:600}
+.ok{color:var(--ok);font-size:14px}
+#proto{white-space:pre-wrap;font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎁 Рандомайзер коментарів Instagram</h1>
+<p class="sub">Безкоштовно, без реєстрації. Усе працює у вашому браузері — дані нікуди не відправляються.</p>
+
+<div class="card">
+<label for="lnk">1. Посилання на допис</label>
+<input type="text" id="lnk" placeholder="https://www.instagram.com/p/…" inputmode="url">
+<div class="btns"><a id="open" class="sec lnkbtn" href="#" target="_blank" rel="noopener" style="display:none">Відкрити допис ↗</a></div>
+<div class="err" id="lerr"></div>
+<label style="margin-top:14px">2. Зберіть коментарі одним кліком (на комп'ютері)</label>
+<ol class="steps">
+<li>Відкрийте допис у браузері (Chrome / Edge / Firefox) і увійдіть в Instagram.</li>
+<li>Натисніть <b>F12</b> (або Ctrl+Shift+J) і відкрийте вкладку <b>Console</b>.</li>
+<li>Натисніть кнопку нижче, вставте скрипт у консоль (Ctrl+V) і Enter. Якщо браузер просить, спершу введіть <code>allow pasting</code>.</li>
+<li>Скрипт сам прогорне й завантажить усі коментарі та скопіює їх. Дочекайтесь повідомлення «Готово».</li>
+<li>Поверніться сюди й вставте (Ctrl+V) у поле нижче.</li>
+</ol>
+<div class="btns"><button class="sec" id="cpjs">📋 Копіювати скрипт</button><span class="ok" id="cpmsg"></span></div>
+<p class="hint">Скрипт працює лише у вашому браузері на вашій сторінці, нічого нікуди не надсилає. Відповіді на коментарі за замовчуванням не збираються. Якщо Instagram змінить верстку, скопіюйте коментарі вручну (Ctrl+A на сторінці допису): підтримується й простий формат «нік: текст», один рядок — один коментар.</p>
+</div>
+<script type="text/plain" id="snippet">(async()=>{
+const INCLUDE_REPLIES=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const scope=document.querySelector('article')||document.querySelector('main')||document.body;
+const scrollers=[...scope.querySelectorAll('div,ul')].filter(e=>e.scrollHeight>e.clientHeight+20&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.querySelector('time'));
+scrollers.sort((a,b)=>b.querySelectorAll('time').length-a.querySelectorAll('time').length);
+const box=scrollers[0]||document.scrollingElement;
+const more=/load more comments|view more comments|завантажити ще коментарі|переглянути більше коментарів/i;
+const rep=/view (all )?\d+ repl|view replies|переглянути (всі )?(\d+ )?відпов/i;
+const find=()=>{const out=[];for(const el of scope.querySelectorAll('svg[aria-label],button,[role=button]')){const t=el.getAttribute('aria-label')||el.innerText||'';if(more.test(t)||(INCLUDE_REPLIES&&rep.test(t))){const b=el.closest('button,[role=button]')||el;if(!out.includes(b))out.push(b);}}return out;};
+let still=0,last=-1;
+for(let i=0;i<800&&still<5;i++){
+  const bs=find();bs.forEach(b=>{try{b.click()}catch(e){}});
+  box.scrollTo(0,box.scrollHeight);
+  await sleep(900);
+  const n=scope.querySelectorAll('time').length;
+  if(!bs.length&&n===last)still++;else still=0;
+  last=n;
+  console.log('Завантажено коментарів:',n);
+}
+const text=(scrollers[0]||scope).innerText;
+try{if(typeof copy==='function')copy(text);}catch(e){}
+const ov=document.createElement('div');
+ov.style.cssText='position:fixed;inset:5% 10%;z-index:2147483647;background:#fff;color:#000;padding:12px;border:3px solid #d6336c;border-radius:12px;display:flex;flex-direction:column;gap:8px;font:14px sans-serif';
+const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='flex:1;width:100%';
+const bt=document.createElement('button');bt.textContent='Копіювати всі коментарі ('+last+')';bt.style.cssText='padding:12px;font-size:16px;cursor:pointer';
+bt.onclick=()=>{ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}bt.textContent=ok?'Скопійовано! Вставте у рандомайзер (Ctrl+V)':'Натисніть Ctrl+C';};
+const x=document.createElement('button');x.textContent='Закрити';x.style.cssText='padding:8px;cursor:pointer';x.onclick=()=>ov.remove();
+ov.append(bt,ta,x);document.body.appendChild(ov);
+console.log('Готово! Натисніть велику кнопку «Копіювати» у вікні на сторінці.');
+})();</script>
+
+<div class="card">
+<label for="inp">Коментарі</label>
+<textarea id="inp" placeholder="Вставте скопійовані коментарі сюди…"></textarea>
+<div class="btns"><button class="sec" id="demo">Вставити приклад</button><button class="sec" id="clr">Очистити</button><button class="sec" id="xls">📊 Копіювати для Excel</button><span class="ok" id="xmsg"></span></div>
+<div class="stats" id="stats">Поки порожньо.</div>
+</div>
+
+<div class="card">
+<div class="row">
+<div><label for="n">Скільки переможців</label><input type="number" id="n" min="1" max="50" value="1"></div>
+<div><label for="rsv">Запасних</label><input type="number" id="rsv" min="0" max="50" value="2"></div>
+</div>
+<label class="chk"><input type="checkbox" id="uniq" checked> Один користувач — один шанс</label>
+<div class="row" style="margin-top:12px">
+<div><label for="men">Мінімум відмічених друзів (@)</label><input type="number" id="men" min="0" max="10" value="0"></div>
+<div><label for="kw">Обов'язкове слово / хештег</label><input type="text" id="kw" placeholder="напр. #участь"></div>
+</div>
+<div style="margin-top:12px"><label for="ex">Виключити (нікнейми через пробіл або кому)</label><input type="text" id="ex" placeholder="напр. мій_акаунт партнер_акаунт"></div>
+<p class="hint">Не забудьте виключити свій акаунт — відповіді організатора теж потрапляють у список.</p>
+</div>
+
+<button class="go" id="go" disabled>🎲 Обрати переможця</button>
+<div id="out"></div>
+<div id="proto"></div>
+</main>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const TIME=/^\d+\s?(s|m|h|d|w|y|sec|min|hr|wk|с|хв|г|год|д|дн|т|тиж|р|міс|нед)\.?$/i;
+const NOISE=/^(reply|відповісти|like|подобається|edited|змінено|verified|pinned|закріплено|•|·|author|автор|\d+\s*(likes?|вподобан\S*|відмітк\S*))$|^(view|переглянути|hide|сховати|see|показати).*(repl|відпов|translation|переклад)/i;
+const NICK=/^[A-Za-z0-9._а-яА-ЯіїєґІЇЄҐ]{1,40}$/;
+
+function parse(text){
+  const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  const timeCount=lines.filter((l,i)=>i>0&&TIME.test(l)).length;
+  const nn=j=>{while(j<lines.length&&NOISE.test(lines[j]))j++;return j;};
+  if(timeCount>=2){
+    let cur=null;
+    for(let i=0;i<lines.length;i++){
+      const l=lines[i];
+      const j=nn(i+1),nx=lines[j];
+      if(nx&&TIME.test(nx)&&!TIME.test(l)&&!NOISE.test(l)&&NICK.test(l.replace(/^@/,''))){
+        cur={user:l.replace(/^@/,''),text:''};out.push(cur);i=j;continue;
+      }
+      if(NOISE.test(l)||TIME.test(l))continue;
+      if(cur)cur.text+=(cur.text?' ':'')+l;
+    }
+  }else{
+    for(const l of lines){
+      const m=l.match(/^@?([A-Za-z0-9._а-яА-ЯіїєґІЇЄҐ]{1,40})\s*(?:[:\-–—]\s*|\s+)?(.*)$/);
+      if(m)out.push({user:m[1],text:m[2]||''});
+    }
+  }
+  return out;
+}
+
+function eligible(all){
+  const kw=$('#kw').value.trim().toLowerCase();
+  const men=Math.max(0,+$('#men').value||0);
+  const ex=new Set($('#ex').value.split(/[\s,;]+/).map(s=>s.replace(/^@/,'').toLowerCase()).filter(Boolean));
+  const ok=all.filter(c=>{
+    if(ex.has(c.user.toLowerCase()))return false;
+    if(kw&&!c.text.toLowerCase().includes(kw))return false;
+    if(men&&(c.text.match(/@[\w.]+/g)||[]).length<men)return false;
+    return true;
+  });
+  if(!$('#uniq').checked)return ok;
+  const seen=new Map();
+  for(const c of ok){const k=c.user.toLowerCase();if(!seen.has(k))seen.set(k,c);}
+  return [...seen.values()];
+}
+
+function rnd(n){
+  const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;let x;
+  do{crypto.getRandomValues(a);x=a[0];}while(x>=max);
+  return x%n;
+}
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+let all=[],pool=[];
+function refresh(){
+  all=parse($('#inp').value);
+  pool=eligible(all);
+  const users=new Set(all.map(c=>c.user.toLowerCase())).size;
+  const st=$('#stats');
+  if(!all.length){st.textContent='Поки порожньо.';}
+  else{st.innerHTML='Знайдено коментарів: <b>'+all.length+'</b>, унікальних учасників: <b>'+users+'</b>. У розіграші після фільтрів: <b>'+pool.length+'</b>.';}
+  $('#go').disabled=pool.length===0;
+}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest('.card'))refresh();}));
+
+$('#demo').onclick=()=>{
+  const names=['anna_kyiv','oleg.photo','maria_lviv','taras_77','sofiia.art','dmytro_k','iryna.s','bogdan_ua','kateryna_m','yuriy.dev','oksana_h','petro_p'];
+  let t='';
+  for(let i=0;i<120;i++){const u=names[rnd(names.length)]+(rnd(9)+1);t+=u+': Беру участь! @friend'+(i%7+1)+'\n';}
+  $('#inp').value=t;refresh();
+};
+$('#clr').onclick=()=>{$('#inp').value='';$('#out').innerHTML='';$('#proto').textContent='';refresh();};
+
+function card(c,i,type){
+  const d=document.createElement('div');d.className='w'+(type==='w'?'':' res');
+  const b=document.createElement('div');b.className='badge';
+  b.textContent=type==='w'?('🏆 Переможець'+(+$('#n').value>1?' №'+(i+1):'')):('Запасний №'+(i+1));
+  const n=document.createElement('div');n.className='nick';
+  const a=document.createElement('a');a.href='https://www.instagram.com/'+encodeURIComponent(c.user)+'/';a.target='_blank';a.rel='noopener';a.textContent='@'+c.user;
+  n.appendChild(a);
+  const m=document.createElement('div');m.className='cm';m.textContent=c.text;
+  d.append(b,n);if(c.text)d.appendChild(m);
+  return d;
+}
+
+let busy=false;
+$('#go').onclick=()=>{
+  if(busy||!pool.length)return;
+  busy=true;$('#go').disabled=true;
+  const out=$('#out');out.innerHTML='';$('#proto').textContent='';
+  const n=Math.min(Math.max(1,+$('#n').value||1),pool.length);
+  const r=Math.min(Math.max(0,+$('#rsv').value||0),pool.length-n);
+  const spin=document.createElement('div');spin.className='card spin';out.appendChild(spin);
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ticks=reduce?1:34,delay=45;
+  const names=pool.map(c=>c.user);
+  (function step(){
+    if(ticks-->0){
+      spin.textContent='@'+names[rnd(names.length)];
+      delay*=1.07;setTimeout(step,delay);
+    }else finish();
+  })();
+  function finish(){
+    const order=shuffle(pool);
+    const win=order.slice(0,n),res=order.slice(n,n+r);
+    out.innerHTML='';
+    win.forEach((c,i)=>out.appendChild(card(c,i,'w')));
+    res.forEach((c,i)=>out.appendChild(card(c,i,'r')));
+    const now=new Date().toLocaleString('uk-UA');
+    const proto='Протокол розіграшу — '+now+'\n'
+      +'Коментарів: '+all.length+'; у розіграші: '+pool.length+(($('#uniq').checked)?' (унікальні учасники)':' (кожен коментар — окремий шанс)')+'\n'
+      +'Фільтри: мін. відміток '+(+$('#men').value||0)+(($('#kw').value.trim())?'; слово «'+$('#kw').value.trim()+'»':'')+(($('#ex').value.trim())?'; виключено: '+$('#ex').value.trim():'')+'\n'
+      +'Метод: криптографічний генератор (crypto.getRandomValues) + перемішування Фішера–Єйтса.\n'
+      +'Переможці: '+win.map(c=>'@'+c.user).join(', ')+(res.length?'\nЗапасні: '+res.map(c=>'@'+c.user).join(', '):'');
+    $('#proto').textContent=proto;
+    const b=document.createElement('div');b.className='btns';
+    const cp=document.createElement('button');cp.className='sec';cp.textContent='📋 Копіювати протокол';
+    const msg=document.createElement('span');msg.className='ok';
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(proto);msg.textContent='Скопійовано';}catch(e){msg.textContent='Виділіть і скопіюйте текст нижче вручну';}};
+    const again=document.createElement('button');again.className='sec';again.textContent='🔁 Перерозіграти';again.onclick=()=>$('#go').click();
+    b.append(cp,again,msg);out.appendChild(b);
+    busy=false;$('#go').disabled=false;
+    out.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+  }
+};
+$('#lnk').addEventListener('input',()=>{
+  const v=$('#lnk').value.trim(),a=$('#open'),e=$('#lerr');
+  e.textContent='';a.style.display='none';
+  if(!v)return;
+  let u;try{u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v);}catch(x){e.textContent='Схоже, це не посилання.';return;}
+  if(!/(^|\.)instagram\.com$/i.test(u.hostname)){e.textContent='Потрібне посилання на допис з instagram.com.';return;}
+  if(!/\/(p|reel|tv)\//.test(u.pathname)){e.textContent='Це не схоже на посилання на допис (має бути …/p/… або …/reel/…).';return;}
+  a.href=u.origin+u.pathname;a.style.display='inline-block';
+});
+$('#xls').onclick=async()=>{
+  const m=$('#xmsg');
+  if(!all.length){m.textContent='Спочатку вставте коментарі';return;}
+  const inPool=new Set(pool);
+  const cell=s=>{s=String(s).replace(/[\t\r\n]+/g,' ').trim();return /^[=+\-@]/.test(s)?' '+s:s;};
+  const rows=[['№','Нік','Коментар','Посилання на профіль','У розіграші']];
+  all.forEach((c,i)=>rows.push([i+1,c.user,c.text,'https://www.instagram.com/'+c.user+'/',inPool.has(c)?'так':'ні']));
+  const tsv=rows.map(r=>r.map(cell).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);m.textContent='Скопійовано: '+all.length+' рядків. Вставте в Excel (Ctrl+V) у клітинку A1.';}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=tsv;ta.style.cssText='width:100%;height:120px;margin-top:8px';
+    $('#xls').parentNode.after(ta);ta.select();m.textContent='Виділіть усе в полі нижче, скопіюйте й вставте в Excel';
+  }
+};
+$('#cpjs').onclick=async()=>{
+  const t=$('#snippet').textContent,m=$('#cpmsg');
+  try{await navigator.clipboard.writeText(t);m.textContent='Скопійовано';}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='width:100%;height:120px;margin-top:8px';
+    $('#cpjs').parentNode.after(ta);ta.select();m.textContent='Виділіть і скопіюйте текст нижче';
+  }
+};
+refresh();
+})();
+</script>
+</body>
+</html>
